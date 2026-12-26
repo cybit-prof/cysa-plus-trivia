@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<!--
+Created by Stan Pieklo and Claude AI Sonet 5.5 on 12/5/26; updated 12/25/26 adding disclaimer and home button 
+-->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CompTIA CySA+ Jeopardy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #071316;
+    --bg-deep: #040d0f;
+    --panel: #0f2229;
+    --panel-border: #1c3841;
+    --panel-hover: #143039;
+    --panel-played: #0a1519;
+    --amber: #ffb627;
+    --amber-dim: #7a5f22;
+    --cyan: #2dd4bf;
+    --cyan-dim: #144943;
+    --text: #eaf4f2;
+    --text-dim: #5f7b81;
+    --text-mid: #9fb8bd;
+    --danger: #e2634f;
+    --radius: 10px;
+    --font-display: 'Space Grotesk', 'Segoe UI', sans-serif;
+    --font-body: 'IBM Plex Sans', 'Segoe UI', sans-serif;
+    --font-mono: 'IBM Plex Mono', 'Courier New', monospace;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    height: 100%;
+    margin: 0;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    min-height: 100%;
+    background-image:
+      linear-gradient(rgba(45,212,191,0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(45,212,191,0.05) 1px, transparent 1px);
+    background-size: 34px 34px;
+    background-attachment: fixed;
+  }
+
+  html { scroll-padding-top: env(safe-area-inset-top, 0px); }
+
+  #app {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 20px 20px 48px;
+  }
+
+  /* ---------- Top bar ---------- */
+  .topbar {
+    position: sticky;
+    top: env(safe-area-inset-top, 0px);
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 4px 16px;
+    background: linear-gradient(var(--bg) 78%, transparent);
+  }
+
+  .brand {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.1;
+  }
+
+  .brand .kicker {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--cyan);
+    letter-spacing: 0.02em;
+  }
+
+  .brand .title {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 22px;
+    color: var(--text);
+  }
+
+  .topbar-actions {
+    display: flex;
+    gap: 8px;
+  }
+
+  button {
+    font-family: var(--font-body);
+    cursor: pointer;
+  }
+
+  .btn {
+    border: 1px solid var(--panel-border);
+    background: var(--panel);
+    color: var(--text-mid);
+    padding: 9px 14px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+  }
+  .btn:hover { border-color: var(--cyan); color: var(--text); background: var(--panel-hover); }
+  .btn:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+
+  a.btn { display: inline-block; text-decoration: none; white-space: nowrap; }
+  .topbar-left { display: flex; align-items: center; gap: 14px; }
+  .intro-home { padding: 10px 4px 0; }
+  @media (max-width: 560px) { .topbar { flex-wrap: wrap; } }
+
+  .btn-amber {
+    border-color: var(--amber-dim);
+    color: var(--amber);
+  }
+  .btn-amber:hover { border-color: var(--amber); }
+
+  .btn-danger {
+    border-color: var(--danger);
+    color: var(--danger);
+  }
+  .btn-danger:hover { border-color: var(--danger); color: var(--danger); }
+
+  /* ---------- Scoreboard ---------- */
+  .scoreboard {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+
+  .team-card {
+    flex: 1 1 160px;
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+    border-radius: var(--radius);
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .team-card input.team-name {
+    background: none;
+    border: none;
+    color: var(--text);
+    font-family: var(--font-body);
+    font-weight: 600;
+    font-size: 14px;
+    width: 100%;
+    padding: 0;
+  }
+  .team-card input.team-name:focus-visible { outline: 1px solid var(--cyan); border-radius: 3px; }
+
+  .team-score {
+    font-family: var(--font-mono);
+    font-size: 20px;
+    color: var(--amber);
+    min-width: 54px;
+    text-align: right;
+  }
+
+  .team-remove {
+    background: none;
+    border: none;
+    color: var(--text-dim);
+    font-size: 16px;
+    line-height: 1;
+    padding: 2px 4px;
+  }
+  .team-remove:hover { color: var(--danger); }
+
+  .add-team {
+    flex: 0 0 auto;
+    align-self: center;
+  }
+
+  /* ---------- Board ---------- */
+  .board-wrap {
+    overflow-x: auto;
+    padding-bottom: 6px;
+  }
+
+  .board {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(150px, 1fr));
+    gap: 8px;
+    min-width: 780px;
+  }
+
+  .category-head {
+    font-family: var(--font-mono);
+    font-weight: 600;
+    font-size: 14px;
+    color: var(--amber);
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+    border-radius: var(--radius);
+    padding: 14px 10px;
+    text-align: center;
+    min-height: 58px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .cell {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 26px;
+    color: var(--cyan);
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+    border-radius: var(--radius);
+    padding: 22px 10px;
+    text-align: center;
+    transition: transform 0.12s ease, border-color 0.12s ease, background 0.12s ease;
+  }
+
+  .cell:hover:not(.played) {
+    background: var(--panel-hover);
+    border-color: var(--cyan);
+    transform: translateY(-2px);
+  }
+  .cell:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+
+  .cell.played {
+    color: var(--text-dim);
+    background: var(--panel-played);
+    cursor: default;
+    border-style: dashed;
+  }
+
+  .cell.played .check {
+    font-size: 15px;
+    font-family: var(--font-mono);
+    letter-spacing: 0.03em;
+  }
+
+  .board-footer {
+    margin-top: 16px;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--text-dim);
+    text-align: center;
+  }
+
+  /* ---------- Question overlay ---------- */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(3, 9, 11, 0.92);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    padding-top: calc(24px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    z-index: 20;
+  }
+  .overlay.hidden { display: none; }
+
+  .card {
+    width: 100%;
+    max-width: 680px;
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+    border-radius: 16px;
+    padding: 36px 32px;
+    text-align: center;
+  }
+
+  .card .tag {
+    font-family: var(--font-mono);
+    color: var(--amber);
+    font-size: 14px;
+    margin-bottom: 18px;
+  }
+
+  .card .question {
+    font-family: var(--font-body);
+    font-size: 22px;
+    font-weight: 500;
+    color: var(--text);
+    line-height: 1.5;
+    margin-bottom: 24px;
+  }
+
+  .card .answer {
+    font-family: var(--font-mono);
+    color: var(--cyan);
+    font-size: 19px;
+    line-height: 1.5;
+    padding: 16px;
+    background: var(--cyan-dim);
+    border-radius: 8px;
+    margin-bottom: 24px;
+    display: none;
+  }
+  .card .answer.shown { display: block; }
+
+  .card-actions {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 8px;
+  }
+
+  .award-row {
+    display: none;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+    margin-bottom: 20px;
+  }
+  .award-row.shown { display: flex; }
+
+  .award-row .btn { border-color: var(--panel-border); }
+  .award-row .btn:hover { border-color: var(--amber); color: var(--amber); }
+
+  .back-btn {
+    margin-top: 4px;
+  }
+
+  /* ---------- Intro ---------- */
+  .intro {
+    text-align: center;
+    padding: 70px 16px 30px;
+  }
+  .intro .kicker {
+    font-family: var(--font-mono);
+    color: var(--cyan);
+    font-size: 14px;
+    margin-bottom: 10px;
+  }
+  .intro h1 {
+    font-family: var(--font-display);
+    font-size: clamp(28px, 6vw, 48px);
+    font-weight: 700;
+    margin: 0 0 12px;
+  }
+  .intro p {
+    color: var(--text-mid);
+    font-size: 16px;
+    max-width: 480px;
+    margin: 0 auto 30px;
+    line-height: 1.5;
+  }
+
+  /* ---------- Footer ---------- */
+  .site-footer {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 0 20px 32px;
+    color: var(--text-mid);
+    font-size: 13px;
+    line-height: 1.5;
+    text-align: center;
+  }
+
+  @media (max-width: 480px) {
+    .card { padding: 28px 18px; }
+    .card .question { font-size: 19px; }
+  }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<footer class="site-footer">This site is an independent educational resource. It is not affiliated with, sponsored by, or endorsed by CompTIA, Inc. CompTIA CySA+ is a trademark of CompTIA, Inc. All other trademarks belong to their respective owners.</footer>
+
+<script>
+(function () {
+  "use strict";
+
+  var CATEGORIES = ["Security Operations", "Threat Intel & Hunting", "Vulnerability Management", "Incident Response", "Reporting & Communication"];
+  var VALUES = [100, 200, 300, 400, 500];
+
+  var DATA = {
+    "Security Operations": {
+      100: { q: "What system aggregates and correlates log data from across an organization to detect threats?", a: "A SIEM (Security Information and Event Management) system." },
+      200: { q: "What technology automates repetitive security tasks and response workflows?", a: "SOAR (Security Orchestration, Automation, and Response)." },
+      300: { q: "What endpoint tool detects suspicious activity on hosts and helps analysts respond to it?", a: "EDR (Endpoint Detection and Response)." },
+      400: { q: "What term describes a measurable sign, such as a malicious IP address or file hash, that a system may be compromised?", a: "An IoC (Indicator of Compromise)." },
+      500: { q: "What type of analysis compares current activity against a normal baseline to spot unusual behavior?", a: "Behavioral (anomaly) analysis." }
+    },
+    "Threat Intel & Hunting": {
+      100: { q: "What does TTP stand for in threat intelligence?", a: "Tactics, Techniques, and Procedures." },
+      200: { q: "What knowledge base catalogs real-world adversary tactics and techniques?", a: "MITRE ATT&CK." },
+      300: { q: "What model breaks an attack into stages from reconnaissance through actions on objectives?", a: "The Cyber Kill Chain." },
+      400: { q: "What proactive practice searches a network for threats that evaded automated detection?", a: "Threat hunting." },
+      500: { q: "What model for analyzing intrusions links four core features: adversary, infrastructure, capability, and victim?", a: "The Diamond Model of Intrusion Analysis." }
+    },
+    "Vulnerability Management": {
+      100: { q: "What is the process of scanning systems to identify known weaknesses called?", a: "Vulnerability scanning." },
+      200: { q: "What scoring system rates the severity of a vulnerability on a scale from 0 to 10?", a: "CVSS (Common Vulnerability Scoring System)." },
+      300: { q: "What type of scan uses valid login credentials to see deeper into a system's configuration?", a: "A credentialed scan." },
+      400: { q: "What system assigns unique identifiers to publicly known vulnerabilities, such as CVE-2021-44228?", a: "CVE (Common Vulnerabilities and Exposures)." },
+      500: { q: "What is a scan result called that reports a vulnerability that does not actually exist?", a: "A false positive." }
+    },
+    "Incident Response": {
+      100: { q: "What is the first phase of the incident response lifecycle?", a: "Preparation." },
+      200: { q: "What phase focuses on limiting the spread and damage of an incident?", a: "Containment." },
+      300: { q: "What phase removes the root cause of an incident, such as malware or a compromised account?", a: "Eradication." },
+      400: { q: "What review after an incident captures what happened and how to improve future response?", a: "Lessons learned (post-incident review)." },
+      500: { q: "When collecting digital evidence, which should be captured first: RAM or the hard drive?", a: "RAM \u2014 it is more volatile (order of volatility)." }
+    },
+    "Reporting & Communication": {
+      100: { q: "What section of a report summarizes the key findings for non-technical leadership?", a: "The executive summary." },
+      200: { q: "What does the metric MTTD stand for?", a: "Mean Time to Detect." },
+      300: { q: "What does the metric MTTR stand for in incident response?", a: "Mean Time to Respond (or Remediate)." },
+      400: { q: "What is a documented, step-by-step guide for responding to a specific type of incident called?", a: "A playbook (runbook)." },
+      500: { q: "What color-coded protocol indicates how widely shared threat information may be distributed?", a: "TLP (Traffic Light Protocol)." }
+    }
+  };
+
+  // The game intentionally does not persist anything: closing or refreshing
+  // the page always starts a brand-new game (title screen, empty board, zero scores).
+  function loadState() {
+    return { started: false, played: {}, teams: [{ name: "Team 1", score: 0 }, { name: "Team 2", score: 0 }] };
+  }
+
+  function saveState() {
+    // no-op: state lives in memory only
+  }
+
+  var state = loadState();
+  var current = null; // { cat, val }
+
+  var app = document.getElementById("app");
+  var HOME_LINK = '<a class="btn" id="home-link" href="https://cybit-prof.github.io">&larr; Home</a>';
+
+  function cellKey(cat, val) { return cat + "::" + val; }
+
+  function allPlayed() {
+    for (var c = 0; c < CATEGORIES.length; c++) {
+      for (var v = 0; v < VALUES.length; v++) {
+        if (!state.played[cellKey(CATEGORIES[c], VALUES[v])]) return false;
+      }
+    }
+    return true;
+  }
+
+  function render() {
+    if (!state.started) {
+      renderIntro();
+    } else {
+      renderBoard();
+    }
+  }
+
+  function renderIntro() {
+    app.innerHTML =
+      '<div class="intro-home">' + HOME_LINK + '</div>' +
+      '<div class="intro">' +
+        '<div class="kicker">CompTIA CySA+ Exam Topics</div>' +
+        '<h1>CompTIA CySA+ Jeopardy</h1>' +
+        '<p>Five categories, five point values each. Pick a square, think it through before revealing, then head back to the board &mdash; answered squares stay marked so everyone can see what\u2019s left.</p>' +
+        '<button class="btn btn-amber" id="start-btn" style="font-size:15px; padding:12px 22px;">Start game</button>' +
+      '</div>';
+    document.getElementById("start-btn").addEventListener("click", function () {
+      state.started = true;
+      saveState();
+      render();
+    });
+  }
+
+  function renderBoard() {
+    var html = '<div class="topbar">' +
+        '<div class="topbar-left">' + HOME_LINK +
+          '<div class="brand"><span class="kicker">CompTIA CySA+</span><span class="title">Jeopardy Board</span></div>' +
+        '</div>' +
+        '<div class="topbar-actions">' +
+          '<button class="btn" id="reset-btn">Reset board</button>' +
+          '<button class="btn" id="newgame-btn">New game</button>' +
+        '</div>' +
+      '</div>';
+
+    html += '<div class="scoreboard" id="scoreboard"></div>';
+
+    html += '<div class="board-wrap"><div class="board">';
+    for (var c = 0; c < CATEGORIES.length; c++) {
+      html += '<div class="category-head">' + escapeHtml(CATEGORIES[c]) + '</div>';
+    }
+    for (var v = 0; v < VALUES.length; v++) {
+      for (var c2 = 0; c2 < CATEGORIES.length; c2++) {
+        var cat = CATEGORIES[c2], val = VALUES[v];
+        var played = !!state.played[cellKey(cat, val)];
+        html += '<button class="cell' + (played ? ' played' : '') + '" ' +
+          'data-cat="' + escapeAttr(cat) + '" data-val="' + val + '"' +
+          (played ? ' aria-disabled="true"' : '') + '>' +
+          (played ? '<span class="check">Answered</span>' : val) +
+          '</button>';
+      }
+    }
+    html += '</div></div>';
+
+    html += '<div class="board-footer" id="progress-note"></div>';
+
+    html += '<div class="overlay hidden" id="overlay">' +
+      '<div class="card">' +
+        '<div class="tag" id="card-tag"></div>' +
+        '<div class="question" id="card-question"></div>' +
+        '<div class="answer" id="card-answer"></div>' +
+        '<div class="card-actions" id="reveal-row">' +
+          '<button class="btn btn-amber" id="reveal-btn">Reveal answer</button>' +
+        '</div>' +
+        '<div class="award-row" id="award-row"></div>' +
+        '<button class="btn back-btn" id="back-btn">Back to board</button>' +
+      '</div>' +
+    '</div>';
+
+    app.innerHTML = html;
+
+    renderScoreboard();
+    updateProgressNote();
+
+    // Leaving mid-game loses the scores, so ask for a second click first.
+    if (Object.keys(state.played).length) {
+      var home = document.getElementById("home-link");
+      home.addEventListener("click", function (e) { e.preventDefault(); });
+      armConfirm(home, "Click again to leave", function () { window.location.href = home.href; });
+    }
+    armConfirm(document.getElementById("reset-btn"), "Click again to confirm", onReset);
+    armConfirm(document.getElementById("newgame-btn"), "Click again to confirm", onNewGame);
+    document.querySelectorAll(".cell:not(.played)").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        openQuestion(btn.getAttribute("data-cat"), parseInt(btn.getAttribute("data-val"), 10));
+      });
+    });
+  }
+
+  function updateProgressNote() {
+    var note = document.getElementById("progress-note");
+    if (!note) return;
+    if (allPlayed()) {
+      note.textContent = "All 25 questions answered \u2014 check the scoreboard for the winner.";
+    } else {
+      var count = Object.keys(state.played).length;
+      note.textContent = count + " of 25 answered";
+    }
+  }
+
+  function renderScoreboard() {
+    var el = document.getElementById("scoreboard");
+    var html = "";
+    state.teams.forEach(function (team, i) {
+      html += '<div class="team-card">' +
+        '<input class="team-name" data-idx="' + i + '" value="' + escapeAttr(team.name) + '" aria-label="Team name">' +
+        '<span class="team-score">' + team.score + '</span>' +
+        (state.teams.length > 1 ? '<button class="team-remove" data-idx="' + i + '" title="Remove team" aria-label="Remove team">&times;</button>' : '') +
+        '</div>';
+    });
+    html += '<button class="btn add-team" id="add-team-btn">+ Add team</button>';
+    el.innerHTML = html;
+
+    el.querySelectorAll(".team-name").forEach(function (input) {
+      input.addEventListener("change", function () {
+        var idx = parseInt(input.getAttribute("data-idx"), 10);
+        state.teams[idx].name = input.value.trim() || ("Team " + (idx + 1));
+        saveState();
+      });
+    });
+    el.querySelectorAll(".team-remove").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var idx = parseInt(btn.getAttribute("data-idx"), 10);
+        state.teams.splice(idx, 1);
+        saveState();
+        renderScoreboard();
+      });
+    });
+    var addBtn = document.getElementById("add-team-btn");
+    if (addBtn) {
+      addBtn.addEventListener("click", function () {
+        if (state.teams.length >= 6) return;
+        state.teams.push({ name: "Team " + (state.teams.length + 1), score: 0 });
+        saveState();
+        renderScoreboard();
+      });
+    }
+  }
+
+  function openQuestion(cat, val) {
+    current = { cat: cat, val: val };
+    var entry = DATA[cat][val];
+
+    document.getElementById("card-tag").textContent = cat + " \u2014 " + val;
+    document.getElementById("card-question").textContent = entry.q;
+
+    var answerEl = document.getElementById("card-answer");
+    answerEl.textContent = entry.a;
+    answerEl.classList.remove("shown");
+
+    document.getElementById("reveal-row").style.display = "flex";
+    var awardRow = document.getElementById("award-row");
+    awardRow.classList.remove("shown");
+    awardRow.innerHTML = "";
+
+    var overlay = document.getElementById("overlay");
+    overlay.classList.remove("hidden");
+
+    var revealBtn = document.getElementById("reveal-btn");
+    revealBtn.onclick = function () {
+      answerEl.classList.add("shown");
+      document.getElementById("reveal-row").style.display = "none";
+      buildAwardRow(val);
+    };
+
+    document.getElementById("back-btn").onclick = closeQuestion;
+  }
+
+  function buildAwardRow(val) {
+    var awardRow = document.getElementById("award-row");
+    var html = "";
+    state.teams.forEach(function (team, i) {
+      html += '<button class="btn award-btn" data-idx="' + i + '">+' + val + ' ' + escapeHtml(team.name) + '</button>';
+    });
+    html += '<button class="btn" id="no-score-btn">No score</button>';
+    awardRow.innerHTML = html;
+    awardRow.classList.add("shown");
+
+    awardRow.querySelectorAll(".award-btn").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var idx = parseInt(btn.getAttribute("data-idx"), 10);
+        state.teams[idx].score += val;
+        markPlayedAndClose();
+      });
+    });
+    document.getElementById("no-score-btn").addEventListener("click", markPlayedAndClose);
+  }
+
+  function markPlayedAndClose() {
+    if (current) {
+      state.played[cellKey(current.cat, current.val)] = true;
+      saveState();
+    }
+    closeQuestion();
+  }
+
+  function closeQuestion() {
+    // "Back to board" without scoring still marks the square played,
+    // so the board always reflects what's been shown.
+    if (current) {
+      state.played[cellKey(current.cat, current.val)] = true;
+      saveState();
+    }
+    document.getElementById("overlay").classList.add("hidden");
+    current = null;
+    renderBoard();
+  }
+
+  function onReset() {
+    state = { started: true, played: {}, teams: state.teams.map(function (t) { return { name: t.name, score: 0 }; }) };
+    saveState();
+    render();
+  }
+
+  // Full reset: clears answered squares, scores, team names/count, and returns to the title screen.
+  function onNewGame() {
+    state = { started: false, played: {}, teams: [{ name: "Team 1", score: 0 }, { name: "Team 2", score: 0 }] };
+    saveState();
+    render();
+  }
+
+  // Two-step confirmation (browser confirm() dialogs are blocked on published pages).
+  function armConfirm(btn, armedLabel, action) {
+    var original = btn.textContent;
+    var armed = false;
+    var timer = null;
+    function disarm() {
+      armed = false;
+      btn.textContent = original;
+      btn.classList.remove("btn-danger");
+    }
+    btn.addEventListener("click", function () {
+      if (!armed) {
+        armed = true;
+        btn.textContent = armedLabel;
+        btn.classList.add("btn-danger");
+        timer = setTimeout(disarm, 4000);
+        return;
+      }
+      clearTimeout(timer);
+      disarm();
+      action();
+    });
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function escapeAttr(s) { return escapeHtml(s); }
+
+  render();
+})();
+</script>
+</body>
+</html>
